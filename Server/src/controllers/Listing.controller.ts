@@ -1,6 +1,8 @@
 // Listing controller
 import { Request, Response } from "express";
-import Listing, { IListing } from "../models/Listing";  
+import mongoose from "mongoose";
+import Listing, { IListing } from "../models/Listing";
+import { demoListings } from "../data/demoListings";  
 // Create a new listing
 export const createListing = async (req: Request, res: Response) => {
     try {
@@ -29,6 +31,11 @@ export const createListing = async (req: Request, res: Response) => {
 export const getListingById = async (req: Request, res: Response) => {
     try {
         const listingId = req.params.id;
+        if (mongoose.connection.readyState !== 1) {
+            const demo = demoListings.find((l) => l._id === listingId);
+            if (!demo) return res.status(404).json({ message: "Listing not found" });
+            return res.json(demo);
+        }
         const listing: IListing | null = await Listing.findById(listingId);
         if (!listing) {
             return res.status(404).json({ message: "Listing not found" });
@@ -43,8 +50,11 @@ export const getListingById = async (req: Request, res: Response) => {
 // Get all listings
 export const getAllListings = async (req: Request, res: Response) => {
     try {
+        if (mongoose.connection.readyState !== 1) {
+            return res.json(demoListings);
+        }
         const listings: IListing[] = await Listing.find();
-        res.json(listings);
+        res.json(listings.length ? listings : demoListings);
     } catch (error) {
         res.status(500).json({ message: "Server error" });
     }

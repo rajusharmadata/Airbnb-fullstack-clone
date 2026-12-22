@@ -6,6 +6,6 @@ export type Listing = {
   image: string;
   location: string;
   country: string;
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
 };

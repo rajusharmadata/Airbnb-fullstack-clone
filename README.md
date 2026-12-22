@@ -26,7 +26,18 @@ cd Server && npm install && npm run dev
 cd Client && npm install && npm run dev
 ```
 
-> Configure the server's environment variables (database URL, JWT secret, port) in `Server/.env` before starting.
+> Copy `Server/.env.example` to `Server/.env` and fill `MONGODB_URL` / `JWT_SECRET`.
+> Without MongoDB the API still starts and serves clearly-labelled sample listings,
+> and the client falls back to the same samples if the API is unreachable — so a
+> fresh clone shows content immediately. Auth (register/login) needs MongoDB + `JWT_SECRET`.
+
+## API
+- `GET /api/health` · `GET /api/listings` · `GET /api/listings/:id` · `POST /api/listings/create`
+- `POST /api/users/register` · `POST /api/users/login`
+
+## Deploy
+- Client: Vercel, root directory `Client`, framework Vite, env `VITE_API_URL` = deployed API URL + `/api`.
+- Server: Render via `render.yaml` (Docker, `Server/Dockerfile`), env `MONGODB_URL`, `JWT_SECRET`.
 
 ## 👤 Author
 

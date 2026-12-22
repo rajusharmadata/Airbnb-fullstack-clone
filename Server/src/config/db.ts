@@ -7,8 +7,8 @@ const connectDB = async () => {
         console.log("MongoDB connected successfully");
     }   
     catch (error) {
-        console.error("MongoDB connection failed:", error);
-        process.exit(1);
+        // Keep the API up: listing routes serve demo data until MongoDB is configured.
+        console.error("MongoDB connection failed (demo listings will be served):", error instanceof Error ? error.message : error);
     }
 };
 export default connectDB;

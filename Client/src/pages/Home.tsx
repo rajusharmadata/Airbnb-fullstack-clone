@@ -4,18 +4,27 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import api from "../services/api";
 import type { Listing } from "../types/listing";
+import { demoListings } from "../data/demoListings";
 
 const Home = () => {
   const navigate = useNavigate();
   const [listings, setListings] = React.useState<Listing[]>([]);
+  const [usingDemo, setUsingDemo] = React.useState(false);
 
   React.useEffect(() => {
     const fetchListings = async () => {
       try {
         const response = await api.get("/listings");
-        setListings(response.data);
+        if (Array.isArray(response.data) && response.data.length) {
+          setListings(response.data);
+        } else {
+          setListings(demoListings);
+          setUsingDemo(true);
+        }
       } catch (error: any) {
         console.error(error?.response?.data || error.message);
+        setListings(demoListings);
+        setUsingDemo(true);
       }
     };
     fetchListings();
@@ -31,19 +40,22 @@ const Home = () => {
 
       <main className="flex-grow">
         <section className="max-w-7xl mx-auto px-4 py-8">
-          <h2 className="text-3xl font-semibold mb-6">
-            Featured Listings
-          </h2>
+          <h2 className="text-2xl font-semibold mb-2">Stays</h2>
+          {usingDemo && (
+            <p className="text-sm text-gray-600 mb-6">
+              Showing sample listings — the API is not reachable right now. Start the server in <code>Server/</code> to load live data.
+            </p>
+          )}
 
           {listings.length === 0 ? (
             <p>No listings available.</p>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
               {listings.map((listing) => (
-                <div
+                <button type="button"
                   key={listing._id}
                   onClick={() => handleListingClick(listing._id)}
-                  className="border rounded-lg overflow-hidden shadow-sm hover:shadow-lg transition cursor-pointer"
+                  className="text-left border rounded-lg overflow-hidden hover:border-gray-400 transition cursor-pointer bg-white"
                 >
                   <img
                     src={listing.image}
@@ -54,14 +66,15 @@ const Home = () => {
                     <h3 className="text-lg font-semibold mb-2">
                       {listing.title}
                     </h3>
-                    <p className="text-gray-600 mb-4">
+                    <p className="text-sm text-gray-500">{listing.location}</p>
+                    <p className="text-gray-600 mb-4 line-clamp-2">
                       {listing.description}
                     </p>
                     <p className="text-red-500 font-bold">
-                      ${listing.price} / night
+                      ₹{listing.price.toLocaleString("en-IN")} / night
                     </p>
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           )}
